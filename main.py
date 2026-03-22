@@ -1,3 +1,5 @@
+# main.py
+
 import os
 import json
 import numpy as np
@@ -5,7 +7,11 @@ import pandas as pd
 
 from tlbo import tlbo_optimize, evaluate_solution_positions
 from watermark import embed_bits_into_positions, extract_bits_from_positions
-from attacks import simulate_deletion_attack, simulate_alteration_attack, simulate_insertion_attack
+from attacks import (
+    simulate_deletion_attack,
+    simulate_alteration_attack,
+    simulate_insertion_attack
+)
 from utils import ensure_dir, compute_mse, correlation_coefficient
 
 # -------------------------------------------------
@@ -20,11 +26,12 @@ SEED = 123
 WATERMARK_LEN = 64
 
 # -------------------------------------------------
-# STEP 1: LOAD / GENERATE DATASET
+# STEP 1: GENERATE DATASET (PPT Step 1)
 # -------------------------------------------------
 print("\n🔹 Generating Dataset...")
 
 rng = np.random.RandomState(SEED)
+
 df = pd.DataFrame({
     'age': rng.randint(17, 90, size=500),
     'income': rng.randint(10000, 90000, size=500),
@@ -33,6 +40,8 @@ df = pd.DataFrame({
 }).astype(float)
 
 numeric_cols = df.select_dtypes(include=[np.number]).columns.tolist()
+
+# All possible embedding positions
 possible_positions = [(int(r), a) for r in df.index for a in numeric_cols]
 
 # -------------------------------------------------
@@ -48,7 +57,7 @@ pd.DataFrame(watermark_bits, columns=["bit"]).to_csv(
 )
 
 # -------------------------------------------------
-# STEP 3: TLBO OPTIMIZATION
+# STEP 3: TLBO OPTIMIZATION (PPT Core)
 # -------------------------------------------------
 print("\n🔹 Running TLBO Optimization...")
 
@@ -70,14 +79,14 @@ pd.DataFrame(best_positions, columns=["row", "attr"]).to_csv(
 )
 
 # -------------------------------------------------
-# STEP 4: EVALUATE (ATTACK-AWARE FITNESS)
+# STEP 4: EVALUATION (ATTACK-AWARE FITNESS)
 # -------------------------------------------------
-print("\n🔹 Evaluating Solution (Attack-Aware)...")
+print("\n🔹 Evaluating Solution...")
 
 metrics = evaluate_solution_positions(df, best_positions, watermark_bits)
 
 # -------------------------------------------------
-# STEP 5: EMBEDDING
+# STEP 5: EMBEDDING (PPT Step 3)
 # -------------------------------------------------
 print("\n🔹 Embedding Watermark...")
 
@@ -86,7 +95,7 @@ df_wm, _ = embed_bits_into_positions(df, best_positions, watermark_bits)
 df_wm.to_csv(os.path.join(BASE_OUT, "data_watermarked.csv"), index=False)
 
 # -------------------------------------------------
-# STEP 6: BASELINE EXTRACTION (NO ATTACK)
+# STEP 6: EXTRACTION (NO ATTACK)
 # -------------------------------------------------
 print("\n🔹 Extracting (No Attack)...")
 
@@ -94,7 +103,7 @@ bits_clean = extract_bits_from_positions(df_wm, best_positions)
 corr_clean = correlation_coefficient(watermark_bits, bits_clean)
 
 # -------------------------------------------------
-# STEP 7: ATTACK PIPELINE
+# STEP 7: APPLY ATTACKS (PPT Step 4)
 # -------------------------------------------------
 print("\n🔹 Applying Attacks...")
 
@@ -118,7 +127,9 @@ corr_attacked = correlation_coefficient(watermark_bits, bits_attacked)
 mse = compute_mse(df.values, df_wm.values)
 
 results = {
-    "fitness_metrics": metrics,
+    "fitness": metrics["fitness"],
+    "robustness": metrics["robustness"],
+    "distortion": metrics["distortion"],
     "mse": mse,
     "correlation_clean": corr_clean,
     "correlation_attacked": corr_attacked
@@ -134,4 +145,4 @@ with open(os.path.join(BASE_OUT, "results.json"), "w") as f:
 print("\n🔹 FINAL RESULTS")
 print(json.dumps(results, indent=2))
 
-print("\n✅ PIPELINE COMPLETED SUCCESSFULLY")
+print("\n✅ PPT-ALIGNED PIPELINE COMPLETED SUCCESSFULLY")

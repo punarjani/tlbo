@@ -1,11 +1,8 @@
 {
-  "fitness_metrics": {
-    "fitness": 0.40160487435938774,
-    "robustness": 0.640625,
-    "distortion": 0.0017012564061223,
-    "security": 0.058
-  },
-  "mse": 0.004,
-  "correlation_clean": 0.6402570405815029,
-  "correlation_attacked": 0.31900738998066214
+  "fitness": 0.7368875961395649,
+  "robustness": 0.625,
+  "distortion": 0.002041346201450213,
+  "mse": 0.0065,
+  "correlation_clean": 0.5114083119567588,
+  "correlation_attacked": 0.28565306948723657
 }
