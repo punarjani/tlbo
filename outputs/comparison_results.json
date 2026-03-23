@@ -1,0 +1,38 @@
+[
+  {
+    "method": "TLBO",
+    "fitness": 0.7368875961395649,
+    "robustness": 0.625,
+    "distortion": 0.002041346201450213,
+    "mse": 0.0065,
+    "corr_clean": 0.5114083119567588,
+    "corr_attacked": 0.28565306948723657
+  },
+  {
+    "method": "ITLBO",
+    "fitness": 0.7372893853634321,
+    "robustness": 0.625,
+    "distortion": 0.0007020487885596564,
+    "mse": 0.0045,
+    "corr_clean": 0.6402570405815029,
+    "corr_attacked": 0.26035958758213296
+  },
+  {
+    "method": "ATLBO",
+    "fitness": 0.7589728071584632,
+    "robustness": 0.65625,
+    "distortion": 0.0013406428051229917,
+    "mse": 0.0105,
+    "corr_clean": 0.7439679913094536,
+    "corr_attacked": 0.3090190003083404
+  },
+  {
+    "method": "HTLBO",
+    "fitness": 0.7154512249469347,
+    "robustness": 0.59375,
+    "distortion": 0.0005792501768845312,
+    "mse": 0.008,
+    "corr_clean": 0.5633234713140696,
+    "corr_attacked": 0.1905246652387925
+  }
+]
